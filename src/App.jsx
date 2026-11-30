@@ -1,20 +1,20 @@
 import { useState } from 'react';
-import MusicPlayer from './MusicPlayer';
-import BrowserHistory from './BrowserHistory';
+import BookStack from './BookStack';
+import AtmQueue from './AtmQueue';
 
 function App() {
-  const [activeTab, setActiveTab] = useState('music');
+  const [activeTab, setActiveTab] = useState('stack');
 
   return (
     <div style={{ maxWidth: '600px', margin: '40px auto', fontFamily: 'sans-serif' }}>
-      <h1 style={{ textAlign: 'center' }}>Challenge 03 - Listas Enlazadas</h1>
-
+      <h1 style={{ textAlign: 'center' }}>Challenges 04 & 05</h1>
+      
       <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '20px' }}>
-        <button onClick={() => setActiveTab('music')}>🎵 Lista Simple</button>
-        <button onClick={() => setActiveTab('history')}>🌐 Lista Doble</button>
+        <button onClick={() => setActiveTab('stack')}>📚 Pilas (Challenge 04)</button>
+        <button onClick={() => setActiveTab('queue')}>🏧 Colas (Challenge 05)</button>
       </div>
 
-      {activeTab === 'music' ? <MusicPlayer /> : <BrowserHistory />}
+      {activeTab === 'stack' ? <BookStack /> : <AtmQueue />}
     </div>
   );
 }
