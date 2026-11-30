@@ -1,13 +1,43 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>parcial-1-dilan</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explorador de carpetas</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="app">
+    <section id="auth" class="card">
+      <h1>Iniciar sesión</h1>
+      <form id="auth-form">
+        <input type="email" id="email" placeholder="Correo" required>
+        <input type="password" id="password" placeholder="Contraseña (mín. 6)" minlength="6" required>
+        <div class="row">
+          <button type="submit" data-action="login">Entrar</button>
+          <button type="submit" data-action="register" class="secondary">Registrarme</button>
+        </div>
+        <p class="hint">Demo: demo@correo.com / 123456</p>
+      </form>
+    </section>
+
+    <section id="explorer" class="card" hidden>
+      <header class="bar">
+        <h1>Mis carpetas</h1>
+        <div><span id="user-email"></span> <button id="logout" class="secondary">Salir</button></div>
+      </header>
+      <form id="node-form" class="row">
+        <input id="node-name" placeholder="Nombre" required>
+        <select id="node-type">
+          <option value="folder">Carpeta</option>
+          <option value="file">Archivo</option>
+        </select>
+        <button type="submit">Crear en: <b id="selected-name">raíz</b></button>
+      </form>
+      <ul id="tree" class="tree"></ul>
+    </section>
+    <p id="message" role="alert"></p>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
 </html>
