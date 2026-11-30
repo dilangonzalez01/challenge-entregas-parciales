@@ -1,5 +1,5 @@
 {
-  "name": "challenge-06",
+  "name": "challenge-07",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -10,9 +10,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "bootstrap": "^5.3.9",
+    "firebase": "^13.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^6.30.6",
+    "sass": "^1.108.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

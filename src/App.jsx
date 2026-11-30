@@ -1,28 +1,38 @@
-// src/App.jsx
 import { Navigate, Route, Routes } from "react-router-dom";
-import { Navbar } from "./components/Navbar";
-import { PrivateRoute } from "./components/PrivateRoute";
-import { ExerciseOnePage } from "./pages/ExerciseOnePage";
-import { ExerciseTwoPage } from "./pages/ExerciseTwoPage";
-import { HomePage } from "./pages/HomePage";
+import { useAuth } from "./context/AuthContext";
 import { LoginPage } from "./pages/LoginPage";
+import { RegisterPage } from "./pages/RegisterPage";
+import { TasksPage } from "./pages/TasksPage";
+
+function ProtectedRoute({ children }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <div className="container py-5">Verificando sesión...</div>;
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
 
 export function App() {
   return (
-    <>
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/login" element={<LoginPage />} />
-
-        <Route element={<PrivateRoute />}>
-          <Route path="/ejercicio-1" element={<ExerciseOnePage />} />
-          <Route path="/ejercicio-2" element={<ExerciseTwoPage />} />
-        </Route>
-
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route
+        path="/tasks"
+        element={
+          <ProtectedRoute>
+            <TasksPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
   );
 }
 
