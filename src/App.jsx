@@ -1,147 +1,147 @@
-import { useMemo, useState } from "react";
-import { ArbolPrefijos } from "./estructuras/ArbolPrefijos";
-import { HeapMaximo } from "./estructuras/HeapMaximo";
-import { GrafoCanciones } from "./estructuras/GrafoCanciones";
-import { cancionesIniciales, relacionesCanciones } from "./datos/canciones";
-import "./estilos/panel.scss";
+import { useState, useEffect } from 'react';
+import { ListaSimple } from './estructuras/ListaSimple.js'; 
+import { ListaDoble } from './estructuras/ListaDoble.js';
+import { ListaCircular } from './estructuras/ListaCircular.js';
+import { ListaCircularDoble } from './estructuras/ListaCircularDoble.js';
 
-export default function App() {
-  const [vista, setVista] = useState("inicio"); // "inicio" | "mas-escuchadas"
-  const [busqueda, setBusqueda] = useState("");
-  const [cancionActiva, setCancionActiva] = useState("DtMF");
+let colaPacientes = new ListaSimple();
+let historial = new ListaDoble();
+let medicos = new ListaCircular();
+let comite = new ListaCircularDoble();
 
-  const { arbol, heap, grafo } = useMemo(() => {
-    const nuevoArbol = new ArbolPrefijos();
-    const nuevoHeap = new HeapMaximo();
-    const nuevoGrafo = new GrafoCanciones();
 
-    for (const cancion of cancionesIniciales) {
-      nuevoArbol.insertar(cancion);
-      nuevoHeap.agregar(cancion);
-      nuevoGrafo.agregarNodo(cancion.titulo);
-    }
+medicos.agregar("Dr. Carlos Vega");
+medicos.agregar("Dra. Ana Torres");
+medicos.agregar("Dr. Luis Martínez");
 
-    for (const [origen, destino] of relacionesCanciones) {
-      nuevoGrafo.conectar(origen, destino);
-    }
+comite.agregar("Director Franco Gómez");
+comite.agregar("Subdirectora María Pérez");
 
-    return {
-      arbol: nuevoArbol,
-      heap: nuevoHeap,
-      grafo: nuevoGrafo,
-    };
+function App() {
+
+  const [medicoTurno, setMedicoTurno] = useState(medicos.obtenerActual());
+  const [nombrePaciente, setNombrePaciente] = useState("");
+  const [nombreDirectivo, setNombreDirectivo] = useState("");
+  const [refrescar, setRefrescar] = useState(false); // variable para forzar que la pantalla cambie
+
+  
+  useEffect(() => {
+    const tiempo = setInterval(() => {
+      let siguiente = medicos.rotar();
+      setMedicoTurno(siguiente);
+    }, 10000);
+    return () => clearInterval(tiempo);
   }, []);
 
-  const sugerencias =
-    busqueda.trim() === "" ? [] : arbol.sugerirPorPrefijo(busqueda);
-  const topCanciones = heap.obtenerTop(9);
-  const relacionadas = grafo.obtenerRelacionadas(cancionActiva);
+  function botonAgregarPaciente() {
+    if (nombrePaciente !== "") {
+      colaPacientes.agregar(nombrePaciente);
+      setNombrePaciente("");
+      setRefrescar(!refrescar); 
+    }
+  }
 
+  function botonAtender() {
+    let paciente = colaPacientes.atender();
+    
+    if (paciente !== null) {
+      let fecha = new Date();
+    
+      let horaActual = fecha.getHours() + ":" + fecha.getMinutes(); 
+      
+      let datos = {
+        paciente: paciente,
+        medico: medicoTurno,
+        hora: horaActual
+      };
+      
+      historial.agregar(datos);
+      setRefrescar(!refrescar);
+    } else {
+      alert("No hay pacientes en la fila");
+    }
+  }
+
+  function botonAgregarComite() {
+    if (nombreDirectivo !== "") {
+      comite.agregar(nombreDirectivo);
+      setNombreDirectivo("");
+      setRefrescar(!refrescar);
+    }
+  }
+
+  
   return (
-    <div className="app-spotify">
-      <div className="app-spotify__cabecera">
-        <h1 className="app-spotify__titulo">Spotify</h1>
+    <div>
+      <center>
+        <h1>Clínica - Parcial</h1>
+      </center>
+      
+      <div style={{ backgroundColor: 'lightblue', padding: '10px' }}>
+        <h3>Médico actual: {medicoTurno} (Cambia cada 10 seg)</h3>
+      </div>
+      <br/>
 
-        <div className="app-spotify__acciones">
-          {vista === "inicio" ? (
-            <button
-              type="button"
-              className="app-spotify__boton"
-              onClick={() => setVista("mas-escuchadas")}
-            >
-              Más escuchadas
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="app-spotify__boton app-spotify__boton--secundario"
-              onClick={() => setVista("inicio")}
-            >
-              Volver a inicio
-            </button>
-          )}
-        </div>
+      <div>
+        <h2>1. Pacientes en Fila</h2>
+        <input 
+          type="text" 
+          value={nombrePaciente} 
+          onChange={(e) => setNombrePaciente(e.target.value)} 
+        />
+        <button onClick={botonAgregarPaciente}>Agregar</button>
+        <button onClick={botonAtender}>Atender Siguiente</button>
+        
+        <ul>
+          {colaPacientes.obtenerArreglo().map((p, index) => (
+            <li key={index}>{p}</li>
+          ))}
+        </ul>
       </div>
 
-      {vista === "inicio" ? (
-        <>
-          <div className="app-spotify__buscador">
-            <label htmlFor="campo-busqueda">Buscar canción</label>
-            <input
-              id="campo-busqueda"
-              type="text"
-              placeholder="Escribe un prefijo, ej: dt, nue, a ca..."
-              value={busqueda}
-              onChange={(e) => setBusqueda(e.target.value)}
-            />
+      <hr/>
 
-            {sugerencias.length > 0 && (
-              <ul className="app-spotify__sugerencias">
-                {sugerencias.map((cancion) => (
-                  <li
-                    key={cancion.id}
-                    onClick={() => {
-                      setCancionActiva(cancion.titulo);
-                      setBusqueda(cancion.titulo);
-                    }}
-                  >
-                    <strong>{cancion.titulo}</strong>
-                    <span>{cancion.artista}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+      <div>
+        <h2>2. Comité de la Clínica</h2>
+        <input 
+          type="text" 
+          value={nombreDirectivo} 
+          onChange={(e) => setNombreDirectivo(e.target.value)} 
+        />
+        <button onClick={botonAgregarComite}>Agregar Directivo</button>
+        
+        <ul>
+          {comite.obtenerArreglo().map((m, index) => (
+            <li key={index}>{m}</li>
+          ))}
+        </ul>
+      </div>
 
-          <div className="app-spotify__relacionadas">
-            <h2>Relacionadas con {cancionActiva}</h2>
-            {relacionadas.length === 0 ? (
-              <span>No hay canciones relacionadas.</span>
-            ) : (
-              <ul>
-                {relacionadas.map((item) => (
-                  <li key={item} onClick={() => setCancionActiva(item)}>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </>
-      ) : (
-        <div className="app-spotify__ranking">
-          <div className="app-spotify__ranking-encabezado">
-            <h2>Más escuchadas</h2>
-            <button
-              type="button"
-              className="app-spotify__boton app-spotify__boton--secundario"
-              onClick={() => setVista("inicio")}
-            >
-              Volver
-            </button>
-          </div>
+      <hr/>
 
-          <ol>
-            {topCanciones.map((cancion) => (
-              <li
-                key={cancion.id}
-                onClick={() => {
-                  setCancionActiva(cancion.titulo);
-                  setVista("inicio");
-                }}
-              >
-                <div>
-                  <strong>{cancion.titulo}</strong>{" "}
-                  <span className="app-spotify__tema-pista">
-                    — {cancion.artista}
-                  </span>
-                </div>
-                <strong>{cancion.reproducciones} reprod.</strong>
-              </li>
+      <div>
+        <h2>3. Historial de Atenciones</h2>
+        <table border="1" width="100%">
+          <thead>
+            <tr>
+              <th>Nombre Paciente</th>
+              <th>Médico Asignado</th>
+              <th>Hora</th>
+            </tr>
+          </thead>
+          <tbody>
+            {historial.obtenerArreglo().map((reg, index) => (
+              <tr key={index}>
+                <td>{reg.paciente}</td>
+                <td>{reg.medico}</td>
+                <td>{reg.hora}</td>
+              </tr>
             ))}
-          </ol>
-        </div>
-      )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
-}GPUBindGroup
+}
+
+export default App;
