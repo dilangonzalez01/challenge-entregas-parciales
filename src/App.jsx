@@ -1,21 +1,28 @@
-import { useState } from 'react';
-import BookStack from './BookStack';
-import AtmQueue from './AtmQueue';
+// src/App.jsx
+import { Navigate, Route, Routes } from "react-router-dom";
+import { Navbar } from "./components/Navbar";
+import { PrivateRoute } from "./components/PrivateRoute";
+import { ExerciseOnePage } from "./pages/ExerciseOnePage";
+import { ExerciseTwoPage } from "./pages/ExerciseTwoPage";
+import { HomePage } from "./pages/HomePage";
+import { LoginPage } from "./pages/LoginPage";
 
-function App() {
-  const [activeTab, setActiveTab] = useState('stack');
-
+export function App() {
   return (
-    <div style={{ maxWidth: '600px', margin: '40px auto', fontFamily: 'sans-serif' }}>
-      <h1 style={{ textAlign: 'center' }}>Challenges 04 & 05</h1>
-      
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '20px' }}>
-        <button onClick={() => setActiveTab('stack')}>📚 Pilas (Challenge 04)</button>
-        <button onClick={() => setActiveTab('queue')}>🏧 Colas (Challenge 05)</button>
-      </div>
+    <>
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
 
-      {activeTab === 'stack' ? <BookStack /> : <AtmQueue />}
-    </div>
+        <Route element={<PrivateRoute />}>
+          <Route path="/ejercicio-1" element={<ExerciseOnePage />} />
+          <Route path="/ejercicio-2" element={<ExerciseTwoPage />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }
 
